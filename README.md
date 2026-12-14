@@ -78,6 +78,10 @@ skills/
 └── launch-readiness-orchestrator/SKILL.md
 ```
 
+## License
+
+Use of these skills is subject to the [Datasite API Program Terms](https://www.datasite.com/en/legal/api-program-terms). See [LICENSE](LICENSE).
+
 ## Author
 
 Blueflame AI — [blueflame-ai.com](https://blueflame-ai.com)
