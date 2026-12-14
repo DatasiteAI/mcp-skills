@@ -24,19 +24,19 @@ Eight coordinated skills for sell-side M&A deal teams using Datasite as their vi
 
 AI document search may be available through Blueflame, Connect, or approved partner entitlements.
 
-> **Important:** `searchDocuments` is the only permitted source of document content. Skills will never answer content-level questions using Claude's training knowledge — if AI document search access is not available, skills either fall back to metadata-only mode (Smart File Renaming, Document Quality Check) or stop and present the activation link.
+> **Important:** `searchDocuments` is the only permitted source of document content. Skills will never answer content-level questions using the model's training knowledge — if AI document search access is not available, skills either fall back to metadata-only mode (Smart File Renaming, Document Quality Check) or stop and present the activation link.
 
 Each skill states which results come from project metadata (MCP core operations) and which require reading document content (AI document search access). Generated reports mark content checks that were not run as **NOT RUN**.
 
 ## Requirements
 
 - Datasite MCP server installed and authenticated (Blueflame AI)
-- Claude desktop app (Cowork mode) or Claude Code with MCP support
+- An AI client with MCP and Agent Skills support (for example Claude, ChatGPT/Codex or Google Antigravity)
 - For content checks: AI document search access on the project (available through Blueflame, Connect, or approved partner entitlements)
 
 ## Installation
 
-Install each `.skill` file via the Claude desktop app → Skills → Install from file.
+Each skill is a folder under `skills/` containing a `SKILL.md` and, for some skills, a `references/` folder with detail the skill loads on demand. Install the skill folders with your client's skill installation mechanism (for example, the Claude desktop app → Skills → Install from file). Keep each skill's `references/` folder alongside its `SKILL.md`.
 
 ## Skills
 
@@ -68,15 +68,27 @@ Runs gap analysis, document quality check, and risk audit in a single pass and p
 
 ```
 skills/
-├── vdr-index-setup/SKILL.md
-├── smart-file-renaming/SKILL.md
+├── vdr-index-setup/
+│   ├── SKILL.md
+│   └── references/sector-templates.md
+├── smart-file-renaming/
+│   ├── SKILL.md
+│   └── references/naming-conventions.md
 ├── gap-analysis/SKILL.md
-├── document-quality-check/SKILL.md
+├── document-quality-check/
+│   ├── SKILL.md
+│   └── references/checks.md
 ├── irl-tracker/SKILL.md
-├── risk-analysis-audit/SKILL.md
-├── bulk-qa-answers/SKILL.md
+├── risk-analysis-audit/
+│   ├── SKILL.md
+│   └── references/workstream-queries.md
+├── bulk-qa-answers/
+│   ├── SKILL.md
+│   └── references/dashboard-spec.md
 └── launch-readiness-orchestrator/SKILL.md
 ```
+
+Skill text is platform-neutral so the same files work in every supported client. Keep each `SKILL.md` body under 24 KB (some clients enforce that limit) and move long detail into `references/`.
 
 ## Author
 

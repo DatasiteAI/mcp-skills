@@ -56,7 +56,7 @@ A tracker or dashboard can be generated from accessible Q&A metadata without AI 
 
 > ⚠️ **AI document search guard — mandatory**
 > `searchDocuments` is the only permitted source of document content.
-> - **Never draft Q&A answers from Claude's general knowledge.** All responses must be grounded in data room documents retrieved via `searchDocuments`. A fabricated answer is worse than no answer.
+> - **Never draft Q&A answers from your general knowledge.** All responses must be grounded in data room documents retrieved via `searchDocuments`. A fabricated answer is worse than no answer.
 > - If `searchDocuments` returns an **activation link** instead of results, **stop immediately** and tell the user:
 >
 >   > "To draft answers grounded in your data room, AI document search access needs to be enabled for this project:
@@ -164,7 +164,7 @@ Only generate the Excel tracker and/or dashboard if the user explicitly requests
 
 ## Step 5b — Produce the Excel tracker (only if requested)
 
-Use the xlsx skill to produce a formatted `.xlsx` file saved to the outputs folder.
+Produce a formatted `.xlsx` file in the workspace (use a spreadsheet library available in the environment).
 
 **Columns (in order):**
 1. **Diligence Question** — the original question text verbatim
@@ -181,21 +181,23 @@ Use the xlsx skill to produce a formatted `.xlsx` file saved to the outputs fold
 - Status cell colour coding: Complete = light green fill, Partial = light amber fill, Open = light red fill
 - Freeze the header row
 
-Save as `[ProjectName]_QA_Tracker_[Date].xlsx` in the outputs folder.
+Save as `[ProjectName]_QA_Tracker_[Date].xlsx` in the workspace.
 
 ---
 
 ## Step 6 — Produce the React Q&A management dashboard (only if requested)
 
-Read `references/dashboard-spec.md` for the full React component specification before building.
+Read `references/dashboard-spec.md` (in this skill folder) for the full dashboard specification before building.
 
-The dashboard is a self-contained React component populated with the actual questions, answers, statuses, buyer groups, source references, and citations generated during the Q&A drafting process. It is for active deal management — it should feel live and usable, not like a static report.
+The dashboard is a single self-contained HTML file (React loaded from a CDN is fine) populated with the actual questions, answers, statuses, buyer groups, source references, and citations generated during the Q&A drafting process. It is for active deal management — it should feel live and usable, not like a static report.
 
 Key sections to implement (details in the reference file):
 1. **Summary KPI Bar** — four stat cards (Total, Complete, Partial, Open), using the statuses defined in Step 3e
-2. **AI Buyer Group Q&A Analysis** — collapsible panel with per-buyer stats, topic volume charts, and AI strategic signal
-3. **Filter Bar + Question Log** — searchable, filterable list with expandable rows showing AI draft, VDR citations, and management feedback thread
-4. **Dashboard Modal** — full KPI and analytics view with time-savings metrics
+2. **Buyer group Q&A analysis** — collapsible panel with per-buyer stats, topic volume and a pattern summary
+3. **Filter bar + question log** — searchable, filterable list with expandable rows showing the draft, VDR citations and local review notes
+4. **Summary view** — status by buyer and theme, the open-question work queue, source coverage and CSV export
+
+Every number must come from this session's data, and no control may claim to send or submit anything.
 
 Use navy `#1a2332` / gold `#d4a017` colour palette with Source Sans 3 font. All state via `useState` — no backend required.
 
@@ -205,7 +207,7 @@ Use navy `#1a2332` / gold `#d4a017` colour palette with Source Sans 3 font. All 
 
 Present both outputs:
 1. Link to the Excel tracker file
-2. The React dashboard artifact rendered in the conversation
+2. Link to the dashboard file (a single self-contained HTML file)
 
 Then say:
 > "I've drafted answers to [N] questions — [X] Complete, [Y] Partial, [Z] Open. Complete means the draft is supported by VDR evidence; none have been submitted to Datasite Q&A — they need your team's review first. The [Z] open questions need manual input as I couldn't find sufficient source material in the data room. Both the Excel tracker and the live dashboard are ready above."
@@ -243,16 +245,16 @@ If there are Partial answers, offer:
 ## Common Issues
 
 **`getProjectOverview` fails or returns the wrong project**
-Check that the Datasite MCP connector is connected (Settings → Extensions → Datasite should show "Connected"). If you have multiple projects open, confirm with the user which project to use.
+Check that the Datasite connector is connected and signed in (reconnect the Datasite connector in your client if needed). If you have multiple projects open, confirm with the user which project to use.
 
 **`listFolderContents` returns no results**
 The fileroom may be empty or unpublished. Re-run `listFolderContents` without a `metadataId` to list all filerooms from the root. If a fileroom exists but shows 0 documents, the content may not yet be published — note this to the user and proceed with what is available.
 
 **`searchDocuments` returns an activation link instead of results**
-AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using Claude's training knowledge.
+AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using your training knowledge.
 
 **MCP disconnects mid-workflow**
-Reconnect via Settings → Extensions → Datasite. Resume from the last completed step — results already gathered do not need to be re-fetched.
+Reconnect the Datasite connector in your client (sign in again if prompted). Resume from the last completed step — results already gathered do not need to be re-fetched.
 
 **`updateContent` or `createContent` returns a permissions error**
 The user's Datasite account may not have Editor permissions on this project. Ask them to check their role in Datasite project settings.
