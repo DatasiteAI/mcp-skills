@@ -90,6 +90,12 @@ skills/
 
 Skill text is platform-neutral so the same files work in every supported client. Keep each `SKILL.md` body under 24 KB (some clients enforce that limit) and move long detail into `references/`.
 
+
+## License
+
+Use of these skills is subject to the [Datasite API Program Terms](https://www.datasite.com/en/legal/api-program-terms). See [LICENSE](LICENSE).
+
+
 ## Author
 
 Blueflame AI — [blueflame-ai.com](https://blueflame-ai.com)
