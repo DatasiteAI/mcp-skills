@@ -93,7 +93,7 @@ Skill text is platform-neutral so the same files work in every supported client.
 
 ## License
 
-Use of these skills is subject to the [Datasite API Program Terms](https://www.datasite.com/en/legal/api-program-terms). See [LICENSE](LICENSE).
+The skills in this repository are licensed under the [Apache License 2.0](LICENSE). Use of the Datasite service, MCP server and API is subject to the [Datasite API Program Terms](https://www.datasite.com/en/legal/api-program-terms).
 
 
 ## Author
