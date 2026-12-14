@@ -59,7 +59,7 @@ When in doubt: if it is not the single top-level container for the whole project
 
 **Before asking the user anything**, call `getProjectOverview` on the current project. This will return everything Datasite already knows about the deal from when it was set up. Extract and map the following fields:
 
-| Blueflame field | Maps to | Example values |
+| Project field | Maps to | Example values |
 |---|---|---|
 | `name` | Company / deal name | "Project Falcon" |
 | `industryType` | Sector | TECHNOLOGY_MEDIA_TELECOM → Tech/SaaS; LIFE_SCIENCES_HEALTHCARE → Healthcare; CONSUMER → Retail/Consumer; INDUSTRIALS_TRANSPORT_DEFENSE → Manufacturing/Transport; ENERGY_MINING_OIL_GAS → Oil & Gas; FINANCIAL_SERVICES → Financial Services; REAL_ESTATE → Real Estate |
@@ -108,11 +108,11 @@ Wait for the user's choice before doing anything else.
 
 ## Step 2 — Generate the proposed index
 
-Using the project profile you've assembled, produce a complete, numbered folder hierarchy. Read `references/sector-templates.md` for the relevant sector(s) before generating — don't rely on memory for the sub-folder detail.
+Using the project profile you've assembled, produce a complete, numbered folder hierarchy. Start from the universal baseline and the relevant sector add-on(s) in `references/sector-templates.md` (in this skill folder), then apply the tailoring below. Present the result as a proposal for the deal team to review.
 
 **How to tailor the index:**
 
-**Sector** — pull the relevant sector section from the reference templates. Key distinctions:
+**Sector** — apply the relevant sector add-on(s) from the reference templates. Key distinctions:
 - SaaS / Technology → deep IP section (registered/unregistered rights, open-source, licensing in/out, domain names, software asset list), ARR/MRR in Finance, data privacy prominent under IT
 - Healthcare → add Regulatory & Clinical section (licences, CQC/FDA filings, clinical contracts), careful separation of NHS vs. private revenue
 - Manufacturing → add Plant & Equipment, Supply Chain, and Environmental sections
@@ -231,25 +231,25 @@ Top-level nodes in `contentTree` become filerooms; nested nodes become folders.
 
 ## Reference materials
 
-Read `references/sector-templates.md` for the full folder structures for each sector. Load only the section(s) relevant to the current deal — there's no need to read the whole file.
+`references/sector-templates.md` holds a universal due-diligence baseline and sector add-ons. Load the baseline plus only the add-on(s) relevant to the current deal.
 
-**Sectors covered:** Due Diligence (universal baseline), Technology, Healthcare, Healthcare Capital Raise, Manufacturing, Retail, Financial Services, Legal, Oil & Gas, Real Estate, Telecommunications, Transportation, Defence.
+**Sectors covered:** Universal baseline (all deals), Technology / SaaS, Healthcare, Healthcare Capital Raise, Manufacturing, Retail, Financial Services, Legal, Oil & Gas, Real Estate, Telecommunications, Transportation, Defence.
 
 ---
 
 ## Common Issues
 
 **`getProjectOverview` fails or returns the wrong project**
-Check that the Datasite MCP connector is connected (Settings → Extensions → Datasite should show "Connected"). If you have multiple projects open, confirm with the user which project to use.
+Check that the Datasite connector is connected and signed in (reconnect the Datasite connector in your client if needed). If you have multiple projects open, confirm with the user which project to use.
 
 **`listFolderContents` returns no results**
 The fileroom may be empty or unpublished. Re-run `listFolderContents` without a `metadataId` to list all filerooms from the root. If a fileroom exists but shows 0 documents, the content may not yet be published — note this to the user and proceed with what is available.
 
 **`searchDocuments` returns an activation link instead of results**
-AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using Claude's training knowledge.
+AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using your training knowledge.
 
 **MCP disconnects mid-workflow**
-Reconnect via Settings → Extensions → Datasite. Resume from the last completed step — results already gathered do not need to be re-fetched.
+Reconnect the Datasite connector in your client (sign in again if prompted). Resume from the last completed step — results already gathered do not need to be re-fetched.
 
 **`updateContent` or `createContent` returns a permissions error**
 The user's Datasite account may not have Editor permissions on this project. Ask them to check their role in Datasite project settings.

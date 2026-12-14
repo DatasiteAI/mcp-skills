@@ -64,7 +64,7 @@ When in doubt: if it is not the single top-level container for the whole project
 
 > ⚠️ **AI document search guard — two-tier behaviour**
 > `searchDocuments` is the only permitted source of document content.
-> - Do **not** use Claude's training knowledge, general M&A knowledge, or inference from file names for any findings.
+> - Do **not** use your training knowledge, general M&A knowledge, or inference from file names for any findings.
 > - **Steps 2–5 structural checks** use `listFolderContents` only — no AI document search required. Complete all structural work first.
 > - **Content checks** (PII, redaction, risk signals) require `searchDocuments`. When you first attempt a content check, if `searchDocuments` returns an **activation link** instead of results, **do not discard structural findings already computed**. Present the structural findings in plain text, then say:
 >
@@ -302,16 +302,16 @@ After delivering the report, offer:
 ## Common Issues
 
 **`getProjectOverview` fails or returns the wrong project**
-Check that the Datasite MCP connector is connected (Settings → Extensions → Datasite should show "Connected"). If you have multiple projects open, confirm with the user which project to use.
+Check that the Datasite connector is connected and signed in (reconnect the Datasite connector in your client if needed). If you have multiple projects open, confirm with the user which project to use.
 
 **`listFolderContents` returns no results**
 The fileroom may be empty or unpublished. Re-run `listFolderContents` without a `metadataId` to list all filerooms from the root. If a fileroom exists but shows 0 documents, the content may not yet be published — note this to the user and proceed with what is available.
 
 **`searchDocuments` returns an activation link instead of results**
-AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using Claude's training knowledge.
+AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using your training knowledge.
 
 **MCP disconnects mid-workflow**
-Reconnect via Settings → Extensions → Datasite. Resume from the last completed step — results already gathered do not need to be re-fetched.
+Reconnect the Datasite connector in your client (sign in again if prompted). Resume from the last completed step — results already gathered do not need to be re-fetched.
 
 **`updateContent` or `createContent` returns a permissions error**
 The user's Datasite account may not have Editor permissions on this project. Ask them to check their role in Datasite project settings.
