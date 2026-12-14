@@ -53,7 +53,7 @@ When in doubt: if it is not the single top-level container for the whole project
 
 > ⚠️ **AI document search guard — two-tier behaviour**
 > `searchDocuments` is the only permitted source of document content.
-> - Do **not** use Claude's training knowledge, general M&A knowledge, or inference from file names for any findings.
+> - Do **not** use your training knowledge, general M&A knowledge, or inference from file names for any findings.
 > - **Pass 1** (folder presence per workstream) uses `listFolderContents` only — no AI document search required. Complete Pass 1 across all workstreams first.
 > - **Pass 2** (content search for risk signals) requires `searchDocuments`. Before starting Pass 2, attempt one call. If it returns an **activation link** instead of results, **do not discard Pass 1 findings**. Present them first, then say:
 >
@@ -279,7 +279,7 @@ Extract the names of the top 5–10 customers and top 5–10 vendors from the da
 - Price escalation announcements or force majeure notices
 
 **How to run the search:**
-Use web search with queries in the format: `"[Customer/Vendor Name]" news 2024 2025 acquisition OR merger OR restructuring OR insolvency OR "strategic review"`. Run a separate query for each name. If a name is generic (e.g. "Global Logistics Ltd"), add the sector or country to disambiguate.
+Use web search with queries in the format: `"[Customer/Vendor Name]" news [previous year] [current year] acquisition OR merger OR restructuring OR insolvency OR "strategic review"`. Use the actual previous and current calendar years. Run a separate query for each name. If a name is generic (e.g. "Global Logistics Ltd"), add the sector or country to disambiguate.
 
 **Risk signals to flag:**
 - Top customer acquired by a known competitor of the target → **High** (high probability of contract review or termination post-close)
@@ -307,7 +307,7 @@ Only build the dashboard if the user confirms. If they decline, go to Step 5 and
 
 ### Dashboard specification (build only on user confirmation)
 
-Generate a self-contained HTML page and write it as an artifact. The dashboard should include:
+Generate a self-contained HTML page and save it as a file in the workspace. The dashboard should include:
 
 **Header:**
 - Deal name, date of audit, total risk counts (High / Medium / Low)
@@ -366,16 +366,16 @@ Then offer:
 ## Common Issues
 
 **`getProjectOverview` fails or returns the wrong project**
-Check that the Datasite MCP connector is connected (Settings → Extensions → Datasite should show "Connected"). If you have multiple projects open, confirm with the user which project to use.
+Check that the Datasite connector is connected and signed in (reconnect the Datasite connector in your client if needed). If you have multiple projects open, confirm with the user which project to use.
 
 **`listFolderContents` returns no results**
 The fileroom may be empty or unpublished. Re-run `listFolderContents` without a `metadataId` to list all filerooms from the root. If a fileroom exists but shows 0 documents, the content may not yet be published — note this to the user and proceed with what is available.
 
 **`searchDocuments` returns an activation link instead of results**
-AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using Claude's training knowledge.
+AI document search access is not enabled for this project. Follow the AI document search prompt in the Feature Requirements section above. Do not attempt to answer using your training knowledge.
 
 **MCP disconnects mid-workflow**
-Reconnect via Settings → Extensions → Datasite. Resume from the last completed step — results already gathered do not need to be re-fetched.
+Reconnect the Datasite connector in your client (sign in again if prompted). Resume from the last completed step — results already gathered do not need to be re-fetched.
 
 **`updateContent` or `createContent` returns a permissions error**
 The user's Datasite account may not have Editor permissions on this project. Ask them to check their role in Datasite project settings.
