@@ -242,19 +242,19 @@ For example: "Board Minutes — only 1 document found; expect 3 years of minutes
 Before generating any output, ask:
 
 > "I've completed the gap analysis. What would you like me to produce?
-> - **HTML dashboard** — interactive gap report with section cards, financial year grid, and Excel export button
+> - **HTML dashboard** — interactive gap report with section cards and financial year grid, plus a formatted Excel gap register (.xlsx)
 > - **Plain text summary** — gap findings listed in this conversation
 > - **Both**
 >
 > AI document search requires the appropriate Datasite entitlement. Usage charges may apply based on the customer's Datasite plan and the AI application they are using."
 
-Only generate the HTML dashboard and/or Excel tracker if the user explicitly requests them. If they choose plain text, go directly to Step 9.
+Only generate the HTML dashboard and Excel gap register if the user explicitly requests them. If they choose plain text, go directly to Step 9.
 
-## Step 8b — Produce the HTML dashboard (only if requested)
+## Step 8b — Produce the HTML dashboard and Excel gap register (only if requested)
 
-Generate a self-contained HTML file with the following structure. Include a **"Download as Excel"** button in the header that exports all gap data client-side using SheetJS (`https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js`). The exported file should match this structure:
+Produce a formatted `.xlsx` file in the workspace (use a spreadsheet library available in the environment) containing all gap data. Save it as `[ProjectName]_Gap_Register_[Date].xlsx`.
 
-**Excel columns (exported on button click):**
+**Excel columns (in order):**
 1. **Area / Workstream** — e.g. Finance, Tax, Legal, HR, IP
 2. **Folder / Item** — VDR path or contract name
 3. **Gap Type** — Missing Section / Empty Folder / Sparse / Year Gap / Contract Missing
@@ -263,9 +263,15 @@ Generate a self-contained HTML file with the following structure. Include a **"D
 6. **Recommended Action** — what needs to be uploaded or resolved
 7. **Status** — Open (default)
 
-Excel formatting applied via SheetJS: header row dark blue (`#1a2332`) with white bold text, severity colour coding (High = red, Medium = amber, Low = grey), section separator rows per workstream.
+Excel formatting: header row dark blue (`#1a2332`) with white bold text, severity colour coding (High = red, Medium = amber, Low = grey), section separator rows per workstream.
 
-The dashboard itself:
+Then generate the dashboard as a single HTML file with the following structure.
+
+**No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS, use a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), and put this as the first element of `<head>`:
+
+```html
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+```
 
 **Header bar:**
 - Deal name, date of analysis, summary counts: [X] High gaps, [Y] Medium gaps, [Z] Low gaps
@@ -295,15 +301,15 @@ The dashboard itself:
 - Filterable by severity and workstream
 - Each row: severity badge, folder path, gap type, detail
 
-**Design:** white background, dark headings, navy/amber/red/green palette, 12px border-radius cards, no external dependencies.
+**Design:** white background, dark headings, navy/amber/red/green palette, 12px border-radius cards, system font stack, no external resources (see above).
 
 ---
 
 ## Step 9 — Deliver to the user
 
-Present the dashboard and give a brief summary:
+Present the dashboard and the Excel gap register, and give a brief summary:
 
-> "I've analysed [N] folders across [M] sections and found [X] High, [Y] Medium, and [Z] Low gaps. The most critical areas are [list top 3]. [If contract cross-referencing ran:] I also cross-referenced [P] customers, [Q] employees, and [R] suppliers — [S] contracts are missing. Use the Download button in the dashboard to export the full gap register as Excel."
+> "I've analysed [N] folders across [M] sections and found [X] High, [Y] Medium, and [Z] Low gaps. The most critical areas are [list top 3]. [If contract cross-referencing ran:] I also cross-referenced [P] customers, [Q] employees, and [R] suppliers — [S] contracts are missing. The full gap register is in the Excel file [ProjectName]_Gap_Register_[Date].xlsx for the team to action."
 
 Then offer:
 > "Want me to prioritise the remediation list so the team knows what to tackle first before going live?"

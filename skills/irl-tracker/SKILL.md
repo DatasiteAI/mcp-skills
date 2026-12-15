@@ -195,7 +195,15 @@ Only build the dashboard if the user confirms. If they decline, go to Step 6 and
 
 ### Dashboard specification (build only on user confirmation)
 
-Generate a single-file, self-contained HTML file. No backend, no frameworks. All state via vanilla JS. Use a clean, professional style — white cards, dark navy headings, green/amber/red status colours, subtle borders and shadows.
+Generate a single-file, self-contained HTML file. No backend, no frameworks. All state via vanilla JS. Use a system font stack and a clean, professional style — white cards, dark navy headings, green/amber/red status colours, subtle borders and shadows.
+
+**No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS (draw the donut chart with inline SVG or CSS), use a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), and put this as the first element of `<head>`:
+
+```html
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+```
+
+The CSV export (Blob download) and the PDF report (new window + `window.print()`) work under this policy; write the print window's content inline too.
 
 Status badge colours:
 - Open → red

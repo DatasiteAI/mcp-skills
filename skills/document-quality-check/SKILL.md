@@ -21,7 +21,7 @@ metadata:
 
 # Document Quality Check
 
-You are helping a deal team flag documents in their Datasite data room that may not be fit to share with buyers before going live. You run 12 checks — 9 based on project metadata and 3 that read document content — and produce an HTML dashboard with a downloadable Excel report.
+You are helping a deal team flag documents in their Datasite data room that may not be fit to share with buyers before going live. You run 12 checks — 9 based on project metadata and 3 that read document content — and produce an HTML dashboard and a formatted Excel findings report (.xlsx).
 
 ---
 
@@ -139,19 +139,26 @@ Count issues by severity and check type for the dashboard scorecard.
 
 Before generating anything, ask:
 
-> "I've completed the quality checks. Would you like me to produce the HTML dashboard with the full findings and an Excel export? AI document search requires the appropriate Datasite entitlement. Usage charges may apply based on the customer's Datasite plan and the AI application they are using. Alternatively I can give you a plain text summary here."
+> "I've completed the quality checks. Would you like me to produce the HTML dashboard with the full findings, plus a formatted Excel findings report (.xlsx)? AI document search requires the appropriate Datasite entitlement. Usage charges may apply based on the customer's Datasite plan and the AI application they are using. Alternatively I can give you a plain text summary here."
 
 Only generate the dashboard if the user confirms. If they decline, go to Step 5 and deliver a plain text summary.
 
-## Step 4b — Produce the HTML dashboard (only if requested)
+## Step 4b — Produce the HTML dashboard and Excel report (only if requested)
 
-Generate a self-contained HTML file. Include a **"Download as Excel"** button using SheetJS (`https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js`) that exports the findings table with columns: Check Type | Severity | Filename | VDR Folder | Detail | Recommended Action | Status (default: Open).
+Produce a formatted `.xlsx` file in the workspace (use a spreadsheet library available in the environment) containing the findings table with columns: Check Type | Severity | Filename | VDR Folder | Detail | Recommended Action | Status (default: Open). Save it as `[ProjectName]_Quality_Check_[Date].xlsx`.
+
+Then generate the dashboard as a single HTML file.
+
+**No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS, use a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), and put this as the first element of `<head>`:
+
+```html
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+```
 
 **Dashboard structure:**
 
 **Header:**
 - Deal name, date of audit, total issue counts by severity (High / Medium / Low)
-- "Download as Excel" button (navy, top right)
 
 **Summary scorecard — six check tiles:**
 One tile per check type, each showing:
@@ -179,15 +186,15 @@ Check tiles:
 - Severity badges: High = red (`#ef4444`), Medium = amber (`#d97706`), Low = grey (`#6B7280`)
 - Rows sorted High → Medium → Low within each check type
 
-**Design:** white background, navy (`#1a2332`) header, 12px border-radius cards, `Source Sans 3` font via Google Fonts, no external dependencies beyond SheetJS and fonts.
+**Design:** white background, navy (`#1a2332`) header, 12px border-radius cards, system font stack, no external resources (see above).
 
 ---
 
 ## Step 5 — Deliver to the user
 
-Give a brief summary:
+Present the dashboard and the Excel report, and give a brief summary:
 
-> "I've checked [N] documents across [M] filerooms and found [X] High and [Y] Medium quality issues. The most urgent: [top 2–3 findings]. Use the Download button to export the full report as Excel for the team to action."
+> "I've checked [N] documents across [M] filerooms and found [X] High and [Y] Medium quality issues. The most urgent: [top 2–3 findings]. The full findings are in the Excel file [ProjectName]_Quality_Check_[Date].xlsx for the team to action."
 
 Then offer:
 > "Want me to flag which issues are quickest to fix vs. which need the document owner involved?"
