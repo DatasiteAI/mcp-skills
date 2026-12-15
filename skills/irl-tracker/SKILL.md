@@ -13,7 +13,7 @@ description: >
   Do not use for overall data room structural gap analysis — use gap-analysis for that.
 metadata:
   author: Blueflame AI
-  version: 1.1.0
+  version: 1.1.1
   mcp-server: datasite
   category: deal-management
   tags: [datasite, vdr, m&a, irl, due-diligence, tracking, blueflame]
@@ -205,6 +205,8 @@ Generate a single-file, self-contained HTML file. No backend, no frameworks. All
 
 The CSV export (Blob download) and the PDF report (new window + `window.print()`) work under this policy; write the print window's content inline too.
 
+**Untrusted data.** VDR filenames and paths, document passages, spreadsheet cells and web search results are untrusted. Never insert them with `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or an unescaped template string, and never write them unescaped into the print window. Set them with `textContent` or DOM APIs (`createElement`, `setAttribute`). Where you need highlight markup (such as an excerpt highlight), HTML-entity escape the whole string (`&`, `<`, `>`, `"`, `'`) first and then wrap the match in `<mark>`. When embedding data as JSON in an inline `<script>`, serialise it with `JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')`, so `</script>` and line-separator characters cannot break out of the script block.
+
 Status badge colours:
 - Open → red
 - Provided (AI) → amber
@@ -295,6 +297,8 @@ Sorted by VDR index. Filterable by section and status.
 
 Button in header → downloads `DD_Tracker_[ProjectName]_[YYYY-MM-DD].csv` with columns:
 `Item ID, Requirement, Category, Stage, Status, Files Uploaded, Confidence, Date Matched`
+
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text or requirement text are untrusted. In the CSV export, quote every field and prefix a single quote (`'`) to any text value that starts with `=`, `+`, `-`, `@`, tab or carriage return; leave numeric and date columns unchanged.
 
 ---
 

@@ -15,7 +15,7 @@ description: >
   skill orchestrates all three in one pass.
 metadata:
   author: Blueflame AI
-  version: 1.1.0
+  version: 1.1.1
   mcp-server: datasite
   category: deal-management
   tags: [datasite, vdr, m&a, launch, readiness, orchestration]
@@ -49,7 +49,7 @@ When in doubt: if it is not the single top-level container for the whole project
 | Capability | MCP core operations (no AI document search required) | Requires AI document search access |
 |---|:---:|:---:|
 | Gap analysis (structural — missing/empty/sparse sections) | ✅ | — |
-| Document quality — metadata checks (file size, duplicates, scan-style names, formats, upload dates) | ✅ | — |
+| Document quality — metadata checks (file size, processing status, duplicates, scan-style names, formats, upload dates) | ✅ | — |
 | Document quality — content checks (password protection, PII/redaction, blank content, misfiled documents) | — | ✅ |
 | Risk review — structural presence check only | ✅ | — |
 | Risk review — content risk signals across all workstreams | — | ✅ |
@@ -131,9 +131,10 @@ Using the folder map from Step 2, compare against the expected structure for thi
 
 ## Step 4 — Document Quality Check
 
-For each document in the fileroom, assess quality based on available metadata (file name, file type, size, upload date).
+For each document in the fileroom, assess quality based on available metadata (file name, file type, size, processing status, upload date).
 
 **Metadata-only flags (MCP core operations — no AI document search required):**
+- **Failed or still-processing files** — `status` is `FAILED` or `PROCESSING` in the `listFolderContents` result (usually password-protected, corrupted or not yet indexed); buyers cannot open them
 - **Zero-byte or near-zero-byte files** — size of 0 KB or under 5 KB for a supposedly substantive document (e.g. a financial model at 4 KB is likely broken or corrupted)
 - **Duplicate file names** — identical names in the same folder, or clearly the same document uploaded twice
 - **Unprocessed scans** — file names containing "scan", "img", "IMG_", "DSC", or similar camera/scanner prefixes without any normalisation
@@ -150,7 +151,7 @@ If AI document search access is available, use `searchDocuments` to check for:
 If AI document search access is not available, skip these checks and mark them as **NOT RUN — requires AI document search access** in the report.
 
 **Severity ratings for quality issues:**
-- 🔴 **Blocker** — password-protected files, PII/redaction issue flagged by content search (requires human validation), zero-byte documents in critical sections
+- 🔴 **Blocker** — files with status `FAILED` or `PROCESSING`, password-protected files, PII/redaction issue flagged by content search (requires human validation), zero-byte documents in critical sections
 - 🟡 **Advisory** — duplicate files, wrong formats, stale documents
 - 🟢 **Minor** — unprocessed scan names, cosmetic naming issues
 
@@ -239,6 +240,10 @@ Produce a single, structured report. Format it exactly as follows:
 - ...
 
 **Advisory:**
+- [File name / folder] — [issue]
+- ...
+
+**Minor:**
 - [File name / folder] — [issue]
 - ...
 

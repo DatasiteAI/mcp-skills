@@ -14,7 +14,7 @@ description: >
   or for drafting Q&A responses (use bulk-qa-answers).
 metadata:
   author: Blueflame AI
-  version: 1.1.0
+  version: 1.1.1
   mcp-server: datasite
   category: deal-management
   tags: [datasite, vdr, m&a, gap-analysis, completeness, blueflame]
@@ -265,6 +265,8 @@ Produce a formatted `.xlsx` file in the workspace (use a spreadsheet library ava
 
 Excel formatting: header row dark blue (`#1a2332`) with white bold text, severity colour coding (High = red, Medium = amber, Low = grey), section separator rows per workstream.
 
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text, question text, citations or drafted answers are untrusted. In `.xlsx`, write them as explicit string cells, never as formulas (for example openpyxl: assign the value, then set `cell.data_type = "s"`; XlsxWriter: `write_string`), and do not add a visible quote prefix. In `.csv`, quote every field and prefix a single quote (`'`) to any text value that starts with `=`, `+`, `-`, `@`, tab or carriage return; leave numeric and date columns unchanged.
+
 Then generate the dashboard as a single HTML file with the following structure.
 
 **No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS, use a system font stack (`-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`), and put this as the first element of `<head>`:
@@ -272,6 +274,8 @@ Then generate the dashboard as a single HTML file with the following structure.
 ```html
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 ```
+
+**Untrusted data.** VDR filenames and paths, document passages, spreadsheet cells and web search results are untrusted. Never insert them with `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or an unescaped template string, and never write them unescaped into the print window. Set them with `textContent` or DOM APIs (`createElement`, `setAttribute`). Where you need highlight markup (such as an excerpt highlight), HTML-entity escape the whole string (`&`, `<`, `>`, `"`, `'`) first and then wrap the match in `<mark>`. When embedding data as JSON in an inline `<script>`, serialise it with `JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')`, so `</script>` and line-separator characters cannot break out of the script block.
 
 **Header bar:**
 - Deal name, date of analysis, summary counts: [X] High gaps, [Y] Medium gaps, [Z] Low gaps

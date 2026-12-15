@@ -175,6 +175,7 @@ listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:
 listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:zip"])
 listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:rar"])
 listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:dwg"])
+listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:dxf"])
 listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:pages"])
 listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:numbers"])
 listFolderContents(projectId, query="*", filter=["type:EQ:DOCUMENT", "extension:EQ:key"])
