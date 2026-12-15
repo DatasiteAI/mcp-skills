@@ -22,7 +22,7 @@ metadata:
 
 # Bulk Q&A Answers
 
-You are helping a sell-side deal team draft answers to buyer due diligence questions by reading and interpreting Datasite data room content. You produce two outputs: a formatted Excel tracker and an interactive React Q&A management dashboard.
+You are helping a sell-side deal team draft answers to buyer due diligence questions by reading and interpreting Datasite data room content. You produce two outputs: a formatted Excel tracker and an interactive HTML Q&A management dashboard.
 
 ---
 
@@ -154,7 +154,7 @@ Before generating the Excel tracker and dashboard, ask:
 
 > "I've drafted answers for all [N] questions. What would you like me to produce?
 > - **Excel tracker** — formatted spreadsheet with all questions, answers, statuses, and source citations
-> - **Q&A management dashboard** — interactive React dashboard for active deal management
+> - **Q&A management dashboard** — interactive HTML dashboard for active deal management
 > - **Both**
 > - **Neither** — just show me the answers in this conversation
 >
@@ -185,11 +185,11 @@ Save as `[ProjectName]_QA_Tracker_[Date].xlsx` in the workspace.
 
 ---
 
-## Step 6 — Produce the React Q&A management dashboard (only if requested)
+## Step 6 — Produce the Q&A management dashboard (only if requested)
 
 Read `references/dashboard-spec.md` (in this skill folder) for the full dashboard specification before building.
 
-The dashboard is a single self-contained HTML file (React loaded from a CDN is fine) populated with the actual questions, answers, statuses, buyer groups, source references, and citations generated during the Q&A drafting process. It is for active deal management — it should feel live and usable, not like a static report.
+The dashboard is a single HTML file built with plain JavaScript (no frameworks, nothing loaded from a CDN) populated with the actual questions, answers, statuses, buyer groups, source references, and citations generated during the Q&A drafting process. It is for active deal management — it should feel live and usable, not like a static report.
 
 Key sections to implement (details in the reference file):
 1. **Summary KPI Bar** — four stat cards (Total, Complete, Partial, Open), using the statuses defined in Step 3e
@@ -199,7 +199,9 @@ Key sections to implement (details in the reference file):
 
 Every number must come from this session's data, and no control may claim to send or submit anything.
 
-Use navy `#1a2332` / gold `#d4a017` colour palette with Source Sans 3 font. All state via `useState` — no backend required.
+Use navy `#1a2332` / gold `#d4a017` colour palette. All state lives in plain JS objects in the page, with re-render functions — no backend required.
+
+**No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS, use a system font stack, and put the Content-Security-Policy meta tag given in `references/dashboard-spec.md` as the first element of `<head>`.
 
 ---
 
@@ -207,7 +209,7 @@ Use navy `#1a2332` / gold `#d4a017` colour palette with Source Sans 3 font. All 
 
 Present both outputs:
 1. Link to the Excel tracker file
-2. Link to the dashboard file (a single self-contained HTML file)
+2. Link to the dashboard file (a single HTML file with no external resources)
 
 Then say:
 > "I've drafted answers to [N] questions — [X] Complete, [Y] Partial, [Z] Open. Complete means the draft is supported by VDR evidence; none have been submitted to Datasite Q&A — they need your team's review first. The [Z] open questions need manual input as I couldn't find sufficient source material in the data room. Both the Excel tracker and the live dashboard are ready above."

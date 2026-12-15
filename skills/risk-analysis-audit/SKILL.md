@@ -261,9 +261,19 @@ Flag any material discrepancy (>5% difference) as a **High** risk — buyers wil
 
 ## Step 3c — External news intelligence on top customers and vendors
 
-> This step uses web search, not `searchDocuments`. It does not require AI document search access.
+> This step uses public web search, not `searchDocuments`. It does not require AI document search access. It is optional and runs **only with the user's explicit consent**.
 
-Extract the names of the top 5–10 customers and top 5–10 vendors from the data room (use the customer/vendor lists found in Step 3b, or from commercial documents identified in Workstream 5). Then run a targeted web news search for each name.
+Extract the names of the top 5–10 customers and top 5–10 vendors from the data room (use the customer/vendor lists found in Step 3b, or from commercial documents identified in Workstream 5).
+
+**Ask before searching.** Customer and vendor names from the data room are confidential. Before running any web search, ask the user plainly and wait for the answer:
+
+> "Next I can check public news on your top [N] customers and vendors. To do this, their names, taken from the confidential data room, would be sent as queries to a public web search provider outside Datasite. Do you want me to proceed?"
+
+- Run searches only if the user answers with an explicit yes. Silence, an ambiguous answer, or a non-interactive run (no user available to answer) counts as **no**.
+- If the answer is no, do not run any web search. Skip the rest of this step and record it as **NOT RUN (user declined external web search)** in the findings, and in any dashboard or summary.
+- Ask once for the whole step. Do not send any data room content other than the customer and vendor names (plus any sector or country added to disambiguate them).
+
+If the user agrees, run a targeted web news search for each name.
 
 **For each top customer, search for:**
 - Recent M&A activity (acquisition of the customer by a competitor or PE firm, merger with another entity, or the customer itself being sold) — any of these can trigger contract renegotiation or termination
@@ -293,7 +303,7 @@ Use web search with queries in the format: `"[Customer/Vendor Name]" news [previ
 
 **Present findings as:** a table with columns: Name | Type (Customer/Vendor) | News Found | Risk Level | Source URL | Recommended Action.
 
-If no material news is found for a name, record "No material news found" and continue. Do not skip this step — a clean result is itself a valuable finding.
+If no material news is found for a name, record "No material news found" and continue. When the step runs, a clean result is itself a valuable finding.
 
 ---
 
@@ -323,11 +333,21 @@ Generate a self-contained HTML page and save it as a file in the workspace. The 
 - Each finding shows: severity badge (colour-coded), title, detail text, and source reference
 - A "Structural gaps" sub-section per area listing missing or sparse folders
 
+**External news (Step 3c):**
+- If the step ran, show the news findings table. Source URLs may be plain text or `<a>` links.
+- If the user declined, show the section as **NOT RUN (user declined external web search)**.
+
 **Style guidance:**
 - Clean, professional — this will be shared in deal team meetings
 - White background, dark headings, muted colour palette
 - Severity badges: High = red (#DC2626), Medium = amber (#D97706), Low = grey (#6B7280)
-- No external dependencies — fully self-contained HTML/CSS/JS
+- Use a system font stack: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`
+
+**No external dependencies (required).** The page contains confidential diligence findings, so it must be fully self-contained HTML/CSS/JS:
+- The first element of `<head>` must be this Content Security Policy:
+  `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`
+- Do not load any external script, stylesheet, font, or image, and do not make network requests (no CDNs, no Google Fonts, no `fetch`/XHR). Inline all CSS and JS; use `data:` URIs for any images.
+- Plain navigation links (`<a href>`) are fine; they are not fetches and are not governed by the CSP.
 
 ---
 
@@ -336,6 +356,8 @@ Generate a self-contained HTML page and save it as a file in the workspace. The 
 After rendering the dashboard, give a brief verbal summary:
 
 > "I've audited [N] sections of the data room and found [X] High, [Y] Medium, and [Z] Low risks. The areas with the most critical issues are [list]. Each finding is tagged with its source document so you can locate it directly in the data room."
+
+If the user declined Step 3c, state in the summary that the external news check on customers and vendors was NOT RUN (user declined external web search).
 
 Then offer:
 > "Want me to export this as an Excel risk register, or shall we work through any of the High risks in more detail?"

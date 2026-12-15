@@ -4,14 +4,19 @@ Referenced from `../SKILL.md` (Step 6). Build this only when the user asks for t
 
 ## Ground rules
 
-- **One self-contained HTML file.** React and ReactDOM from a CDN are fine; no build step and no backend. All state lives in the page (`useState`) and is lost on reload.
+- **One HTML file, plain JavaScript.** No frameworks, no build step and no backend. All state lives in plain JS objects in the page (questions, filters, expanded rows, edits, notes), and small render functions redraw the affected parts when it changes. State is lost on reload.
+- **No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS, use a system font stack, and put this as the first element of `<head>`:
+
+  ```html
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+  ```
 - **Real data only.** Populate it with the questions, drafts, statuses, buyer groups, source references and citations produced in this session. Every number on the page must be computed from that data. Do not invent metrics such as time saved, response-time comparisons, VDR time per buyer or access patterns: these tools do not provide that data.
 - **Nothing is sent anywhere.** The dashboard is a review aid. No control may claim to submit, send or share anything with buyers, management or Datasite Q&A. Drafts are never submitted to Datasite Q&A automatically.
 - **Statuses** are the ones defined in Step 3e: **Complete** (draft supported by VDR evidence; not reviewed or submitted), **Partial**, **Open**.
 
 ## Look and feel
 
-- Font: **Source Sans 3** (Google Fonts import), falling back to system sans-serif.
+- Font: system font stack `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`. No web fonts.
 - Colours: navy `#1a2332` (headers), gold `#d4a017` (accent), blue `#3b82f6`, green `#22c55e` (Complete), amber `#d97706` (Partial), red `#ef4444` (Open).
 - Cards: white, `1px solid #e2e6ed` border, `12px` radius, subtle shadow.
 
