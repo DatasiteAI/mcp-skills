@@ -203,9 +203,9 @@ Generate a single-file, self-contained HTML file. No backend, no frameworks. All
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 ```
 
-The CSV export (Blob download) and the PDF report (new window + `window.print()`) work under this policy; write the print window's content inline too.
+The CSV export (Blob download) and the PDF report (new window + `window.print()`) work under this policy; write the print window's content inline too, following the print-window part of the **Untrusted data** rule below.
 
-**Untrusted data.** VDR filenames and paths, document passages, spreadsheet cells and web search results are untrusted. Never insert them with `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or an unescaped template string, and never write them unescaped into the print window. Set them with `textContent` or DOM APIs (`createElement`, `setAttribute`). Where you need highlight markup (such as an excerpt highlight), HTML-entity escape the whole string (`&`, `<`, `>`, `"`, `'`) first and then wrap the match in `<mark>`. When embedding data as JSON in an inline `<script>`, serialise it with `JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')`, so `</script>` and line-separator characters cannot break out of the script block.
+**Untrusted data.** VDR filenames and paths, document passages, spreadsheet cells and web search results are untrusted. Never insert them with `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or a template string; the only exceptions are the two escaped cases below. Set them with `textContent` or DOM APIs (`createElement`, `append`, `setAttribute`). Use `setAttribute` with fixed attribute names only, and never put untrusted values in `href`, `src`, `style` or `on*` attributes except under an explicit URL rule. For highlight markup (such as an excerpt highlight), build it from text nodes and a `mark` element created with `createElement`, or HTML-entity escape the whole string (`&`, `<`, `>`, `"`, `'`) first, find the match in the escaped string and wrap it in `<mark>`; that escaped string is the only value that may be assigned with `innerHTML`. In a print window, build the content with DOM APIs (for example `w.document.body.append(...)`), or HTML-entity escape every value before writing the page with `document.write`. When embedding data as JSON in an inline `<script>`, serialise it with `JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')`, so `</script>` and line-separator characters cannot break out of the script block.
 
 Status badge colours:
 - Open → red
@@ -298,7 +298,7 @@ Sorted by VDR index. Filterable by section and status.
 Button in header → downloads `DD_Tracker_[ProjectName]_[YYYY-MM-DD].csv` with columns:
 `Item ID, Requirement, Category, Stage, Status, Files Uploaded, Confidence, Date Matched`
 
-**Spreadsheet safety.** Cells built from VDR filenames and paths, document text or requirement text are untrusted. In the CSV export, quote every field and prefix a single quote (`'`) to any text value that starts with `=`, `+`, `-`, `@`, tab or carriage return; leave numeric and date columns unchanged.
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text or requirement text are untrusted. In the CSV export, prefix a single quote (`'`) to the raw value of any text field that starts with `=`, `+`, `-`, `@`, tab or carriage return, before serialising; then quote every field and double any `"` inside it (RFC 4180). Leave numeric and date columns unchanged.
 
 ---
 

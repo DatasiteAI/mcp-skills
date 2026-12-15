@@ -181,7 +181,7 @@ Produce a formatted `.xlsx` file in the workspace (use a spreadsheet library ava
 - Status cell colour coding: Complete = light green fill, Partial = light amber fill, Open = light red fill
 - Freeze the header row
 
-**Spreadsheet safety.** Cells built from VDR filenames and paths, document text, question text, citations or drafted answers are untrusted. In `.xlsx`, write them as explicit string cells, never as formulas (for example openpyxl: assign the value, then set `cell.data_type = "s"`; XlsxWriter: `write_string`), and do not add a visible quote prefix. In `.csv`, quote every field and prefix a single quote (`'`) to any text value that starts with `=`, `+`, `-`, `@`, tab or carriage return; leave numeric and date columns unchanged.
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text, question text, citations or drafted answers are untrusted. In `.xlsx`, write them as explicit string cells, never as formulas (for example openpyxl: assign the value, then set `cell.data_type = "s"`; XlsxWriter: `write_string`), and do not add a visible quote prefix. In `.csv`, prefix a single quote (`'`) to the raw value of any text field that starts with `=`, `+`, `-`, `@`, tab or carriage return, before serialising; then quote every field and double any `"` inside it (RFC 4180). Leave numeric and date columns unchanged.
 
 Save as `[ProjectName]_QA_Tracker_[Date].xlsx` in the workspace.
 

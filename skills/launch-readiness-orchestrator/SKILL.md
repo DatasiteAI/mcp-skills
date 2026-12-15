@@ -102,6 +102,7 @@ Call `listFolderContents` on the root of the fileroom. Recurse through all top-l
 - A full list of every folder and its child count
 - Which folders are empty (0 documents)
 - Which folders exist but have suspiciously low content relative to what the section type would normally contain
+- Per document: name, file type, size, processing `status` and upload date (used in Step 4)
 
 Build an internal map of: `folder path → document count`. You will use this across all three workstreams.
 
@@ -291,6 +292,10 @@ Several checks in this audit — including password-protected file detection, PI
 After delivering the report, offer:
 
 > "I can export this as a Word document or Excel tracker if you'd like to share it with the wider team. I can also dive into any specific section — for example, pull the full list of quality issues, or go deeper on a particular risk area."
+
+If the user asks for the Excel tracker, apply this rule:
+
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text, question text, citations or drafted answers are untrusted. In `.xlsx`, write them as explicit string cells, never as formulas (for example openpyxl: assign the value, then set `cell.data_type = "s"`; XlsxWriter: `write_string`), and do not add a visible quote prefix. In `.csv`, prefix a single quote (`'`) to the raw value of any text field that starts with `=`, `+`, `-`, `@`, tab or carriage return, before serialising; then quote every field and double any `"` inside it (RFC 4180). Leave numeric and date columns unchanged.
 
 ---
 
