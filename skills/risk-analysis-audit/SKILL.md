@@ -13,7 +13,7 @@ description: >
   or for identifying missing sections (use gap-analysis).
 metadata:
   author: Blueflame AI
-  version: 1.1.0
+  version: 1.1.1
   mcp-server: datasite
   category: deal-management
   tags: [datasite, vdr, m&a, risk, audit, blueflame]
@@ -334,7 +334,7 @@ Generate a self-contained HTML page and save it as a file in the workspace. The 
 - A "Structural gaps" sub-section per area listing missing or sparse folders
 
 **External news (Step 3c):**
-- If the step ran, show the news findings table. Source URLs may be plain text or `<a>` links.
+- If the step ran, show the news findings table. Render a Source URL as a link only if it parses (with `new URL(value)`) as an absolute `http:` or `https:` URL. Then create `<a target="_blank" rel="noopener noreferrer">` and set the URL through the DOM (`a.href = url`), not by string concatenation. Show any other value (`javascript:`, `data:`, relative or malformed) as plain text.
 - If the user declined, show the section as **NOT RUN (user declined external web search)**.
 
 **Style guidance:**
@@ -347,7 +347,9 @@ Generate a self-contained HTML page and save it as a file in the workspace. The 
 - The first element of `<head>` must be this Content Security Policy:
   `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">`
 - Do not load any external script, stylesheet, font, or image, and do not make network requests (no CDNs, no Google Fonts, no `fetch`/XHR). Inline all CSS and JS; use `data:` URIs for any images.
-- Plain navigation links (`<a href>`) are fine; they are not fetches and are not governed by the CSP.
+- Plain navigation links (`<a href>`) are not fetches and are not governed by the CSP. They are fine only under the Source URL rule above (absolute `http:`/`https:` URLs only); a `javascript:` or `data:` link would run script.
+
+**Untrusted data.** VDR filenames and paths, document passages, spreadsheet cells and web search results are untrusted. Never insert them with `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write` or a template string; the only exceptions are the two escaped cases below. Set them with `textContent` or DOM APIs (`createElement`, `append`, `setAttribute`). Use `setAttribute` with fixed attribute names only, and never put untrusted values in `href`, `src`, `style` or `on*` attributes except under an explicit URL rule. For highlight markup (such as an excerpt highlight), build it from text nodes and a `mark` element created with `createElement`, or HTML-entity escape the whole string (`&`, `<`, `>`, `"`, `'`) first, find the match in the escaped string and wrap it in `<mark>`; that escaped string is the only value that may be assigned with `innerHTML`. In a print window, build the content with DOM APIs (for example `w.document.body.append(...)`), or HTML-entity escape every value before writing the page with `document.write`. When embedding data as JSON in an inline `<script>`, serialise it with `JSON.stringify(data).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029')`, so `</script>` and line-separator characters cannot break out of the script block.
 
 ---
 
@@ -361,6 +363,10 @@ If the user declined Step 3c, state in the summary that the external news check 
 
 Then offer:
 > "Want me to export this as an Excel risk register, or shall we work through any of the High risks in more detail?"
+
+If the user asks for the Excel risk register, apply this rule:
+
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text, question text, citations or drafted answers are untrusted. In `.xlsx`, write them as explicit string cells, never as formulas (for example openpyxl: assign the value, then set `cell.data_type = "s"`; XlsxWriter: `write_string`), and do not add a visible quote prefix. In `.csv`, prefix a single quote (`'`) to the raw value of any text field that starts with `=`, `+`, `-`, `@`, tab or carriage return, before serialising; then quote every field and double any `"` inside it (RFC 4180). Leave numeric and date columns unchanged.
 
 ---
 

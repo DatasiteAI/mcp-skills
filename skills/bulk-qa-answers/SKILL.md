@@ -14,7 +14,7 @@ description: >
   Do not draft answers from general knowledge — all responses must come from the data room.
 metadata:
   author: Blueflame AI
-  version: 1.1.0
+  version: 1.1.1
   mcp-server: datasite
   category: deal-management
   tags: [datasite, vdr, m&a, q-and-a, due-diligence, blueflame]
@@ -181,6 +181,8 @@ Produce a formatted `.xlsx` file in the workspace (use a spreadsheet library ava
 - Status cell colour coding: Complete = light green fill, Partial = light amber fill, Open = light red fill
 - Freeze the header row
 
+**Spreadsheet safety.** Cells built from VDR filenames and paths, document text, question text, citations or drafted answers are untrusted. In `.xlsx`, write them as explicit string cells, never as formulas (for example openpyxl: assign the value, then set `cell.data_type = "s"`; XlsxWriter: `write_string`), and do not add a visible quote prefix. In `.csv`, prefix a single quote (`'`) to the raw value of any text field that starts with `=`, `+`, `-`, `@`, tab or carriage return, before serialising; then quote every field and double any `"` inside it (RFC 4180). Leave numeric and date columns unchanged.
+
 Save as `[ProjectName]_QA_Tracker_[Date].xlsx` in the workspace.
 
 ---
@@ -202,6 +204,8 @@ Every number must come from this session's data, and no control may claim to sen
 Use navy `#1a2332` / gold `#d4a017` colour palette. All state lives in plain JS objects in the page, with re-render functions — no backend required.
 
 **No external resources.** The page contains confidential diligence findings: it must not load any external script, stylesheet, font or image, or make any network request. Inline all CSS and JS, use a system font stack, and put the Content-Security-Policy meta tag given in `references/dashboard-spec.md` as the first element of `<head>`.
+
+Treat every VDR, document and spreadsheet string as untrusted: follow the **Untrusted data** rule in `references/dashboard-spec.md` (no `innerHTML`, and JSON escaped before it goes into an inline `<script>`).
 
 ---
 
